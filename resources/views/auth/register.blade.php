@@ -8,16 +8,16 @@
 </head>
 <body>
     <div class="h-screen w-screen flex justify-center items-center bg-gray-100">
-        <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row flex flex-col md:p-0 md:rounded-2xl pt-10 pb-10 px-6 rounded-lg shadow-lg">
-            <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-blue-500 md:rounded-2xl p-4">
-                <h1 class="text-3xl text-white font-extrabold font-sans">WELCOME BACK</h1>
-                <h1 class="text-sm text-gray-200 font-sans text-center pt-4">Manage your money efficiently and make better financial decisions every day</h1>
-                <h1 class="text-lg text-gray-200 font-sans pt-8 font-bold">To use our features, please register your account first</h1>
-                <a href="/login" class="bg-blue-500 text-center font-semibold italic ring-2 ring-white transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-blue-600 font-sans text-white rounded-md p-2 w-40 mt-6">Login</a>
+        <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row backdrop-blur-xl border-2 border-white/20 rounded-2xl shadow-2xl flex flex-col p-6 md:p-0 md:rounded-2xl pt-10 pb-10 px-6">
+            <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-linear-to-br backdrop-blur-3xl from-blue-600/80 to-indigo-900/80 md:rounded-2xl p-4">
+                <h1 class="text-[35px] text-white font-extrabold font-sans">WELCOME BACK</h1>
+                <img src="/image/logo.png" alt="Monage Logo" class="w-52 h-52">
+                <h1 class="text-sm text-gray-200 font-sans text-center">Manage your money efficiently and make better financial decisions every day</h1>
+                <a href="/login" class="text-center bg-linear-to-br from-blue-900 to-indigo-500 font-semibold italic ring-2 ring-white transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-indigo-300 font-sans text-white rounded-md p-2 w-40 mt-6">Login</a>
             </div>
             <div class="md:flex md:flex-col md:justify-center md:p-7 md:w-1/2">
                 <div class="flex flex-col justify-center items-center text-center">
-                    <H1 class="md:hidden">logo</H1>
+                <img src="/image/logo.png" alt="Monage Logo" class="size-24 md:hidden">
                     <h1 class="text-sm font-bold text-center">Welcome To Monage</h1>
                     <h1 class="text-gray-400 pb-10">Please sign up using the form below</h1>
                 </div>

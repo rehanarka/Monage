@@ -21,4 +21,19 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function categories()
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function targets()
+    {
+        return $this->hasMany(Target::class);
+    }
 }
