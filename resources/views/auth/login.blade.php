@@ -4,14 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
         @vite('resources/css/app.css')
-    <title>Document</title>
+    <title>Monage</title>
 </head>
 <body>
     <div class="h-screen w-screen flex justify-center items-center bg-gray-100">
         <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row flex flex-col md:p-0 md:rounded-2xl pt-10 pb-10 px-6 rounded-lg shadow-lg">
-            <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-blue-500 md:rounded-2xl">
+            <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-blue-500 md:rounded-2xl p-4">
                 <h1 class="text-3xl text-white font-extrabold font-sans">WELCOME BACK</h1>
-                <h1 class="text-lg text-gray-200 font-sans">To use our features, please log in first</h1>
+                <h1 class="text-sm text-gray-200 font-sans text-center pt-4">Manage your money efficiently and make better financial decisions every day</h1>
+                <h1 class="text-lg text-gray-200 font-sans pt-8 font-bold">To use our features, please log in first</h1>
+                <button class="bg-blue-500 font-semibold italic ring-2 ring-white transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-blue-600 font-sans text-white rounded-md p-2 w-40 mt-6">Login</button>
             </div>
             <div class="md:flex md:flex-col md:justify-center md:p-7 md:w-1/2">
                 <div class="flex flex-col justify-center items-center text-center">
