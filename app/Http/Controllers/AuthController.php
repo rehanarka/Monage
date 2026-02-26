@@ -48,22 +48,18 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'username' => 'required',
-            'password' => 'required',
+        $credentials = $request->validate([
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('username', $request->username)->first();
-
-        if (!$user || !$user->password) {
-            return back()->withErrors(['Invalid username or password']);
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+            return redirect()->route('dashboard.index');
         }
 
-        if (Hash::check($request->password, $user->password)) {
-            Auth::login($user);
-            return redirect('/dashboard');
-        }
-
-        return back()->withErrors(['Invalid username or password']);
+        return back()
+            ->withErrors(['username' => 'Invalid username or password'])
+            ->onlyInput('username');
     }
 }

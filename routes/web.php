@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TransactionController;
 
 Route::get('/', function () {
     return view('auth.register');
@@ -11,11 +12,15 @@ Route::post('/', [AuthController::class, 'register'])->name('register.post');
 
 Route::get('/login', function(){
     return view('auth.login');  
-});
+})->name('login');
 
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
 Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
-Route::GET('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+
+    Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
+});
