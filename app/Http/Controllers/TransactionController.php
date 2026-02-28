@@ -6,27 +6,33 @@ use App\Models\Category;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 class TransactionController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
+        $now = Carbon::now();
 
-        // ambil kategori (punya user + global/null)
         $categories = Category::query()
             ->whereNull('user_id')
             ->orWhere('user_id', $user->id)
             ->orderBy('name')
             ->get();
 
-        // ambil transaksi terbaru
         $transactions = $user->transactions()
             ->with('category')
             ->orderByDesc('transaction_date')
             ->paginate(10);
 
-        return view('dashboard.dashboard', compact('categories', 'transactions'));
+        $monthlyIncome = Transaction::where('user_id', $user->id)
+        ->where('type', 'income')
+        ->whereMonth('transaction_date', now()->month)
+        ->whereYear(('transaction_date'), now()->year)
+        ->sum('amount');
+
+        return view('fitur.transaction', compact('categories', 'transactions', 'monthlyIncome'));
     }
 
     public function store(Request $request)

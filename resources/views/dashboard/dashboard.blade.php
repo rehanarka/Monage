@@ -16,15 +16,15 @@
         <nav>
             <ul class="flex space-x-6 text-xl font-bold">
                 <li><a href="/dashboard" class="hover:text-gray-300 transition-colors duration-200 border-b-4 border-white pb-[19.5px] text-blue-900">Dashboard</a></li>
-                <li><a href="#" class="text-white hover:text-gray-300 transition-colors duration-200">Transaction</a></li>
+                <li><a href="/transactions" class="text-white hover:text-gray-300 transition-colors duration-200">Transaction</a></li>
             </ul>
         </nav>
         <div class="flex gap-4">
 
-<div class="relative" id="userDropdown">
+<div class="relative">
     <button type="button" class="flex items-center gap-3 text-white hover:text-gray-200 transition" onclick="toggleUserMenu()">
     <span class="text-lg font-semibold">Hai, {{ Auth::user()->name ?? 'Monager' }}</span>
-    <img src="{{ Auth::user()->avatar ?? '/image/user.png' }}" alt="Profile" class="w-9 h-9 rounded-full ring-2 ring-white/60 object-cover"/>
+    <img id="userDropdown" src="{{ Auth::user()->avatar ?? '/image/user.png' }}" alt="Profile" class="w-9 h-9 rounded-full ring-2 hover:cursor-pointer ring-white/60 object-cover"/>
     </button>
     <div id="userMenu" class="hidden absolute right-0 mt-3 w-48 rounded-xl bg-white shadow-xl border border-gray-200 overflow-hidden">
         <a href="{{ route('dashboard.index') }}" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 transition">Profile</a>
@@ -104,8 +104,8 @@
                     <select name="category_id" class="border-2 w-full border-gray-100 bg-slate-50">
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}"
-                                {{ old('category_id') == $cat->id ? 'selected' : '' }}>
-                                {{ $cat->name }}
+                            {{ $cat->name }}
+                            {{ old('category_id') == $cat->id ? 'selected' : '' }}>
                             </option>
                         @endforeach
                     </select>
@@ -138,7 +138,7 @@
                 <div class="flex ml-4">
                     <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($balance, 0, ',', '.') }}</span>
                 </div>
-                <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
+                <div class="ml-4 pt-2 text-md"></div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-100 pb-5 shadow-md">
@@ -146,7 +146,7 @@
                     <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
                         <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
                     </div>
-                    <p class="text-lg font-semibold italic">Total Tabungan Anda</p>
+                    <p class="text-lg font-semibold italic">Pemasukan Bulan Ini</p>
                 </div>
                 <div class="flex ml-4">
                     <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyIncome, 0, ',', '.') }}</span>
@@ -159,7 +159,7 @@
                     <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
                         <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
                     </div>
-                    <p class="text-lg font-semibold italic">Total Pengeluaran Anda</p>
+                    <p class="text-lg font-semibold italic">Pengeluaran Bulan Ini</p>
                 </div>
                 <div class="flex ml-4">
                     <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyExpenses, 0, ',', '.') }}</span>
@@ -218,7 +218,6 @@
     function openModal() {
         modal.classList.remove('hidden');
 
-        // biar transition kebaca (nunggu 1 frame)
         requestAnimationFrame(() => {
         overlay.classList.remove('opacity-0');
         overlay.classList.add('opacity-100');
@@ -229,14 +228,13 @@
     }
 
     function closeModal() {
-        // animasi keluar dulu
+
         overlay.classList.remove('opacity-100');
         overlay.classList.add('opacity-0');
 
         modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
         modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
 
-        // setelah animasi selesai, baru hidden
         setTimeout(() => {
         modal.classList.add('hidden');
         }, 300);
@@ -246,10 +244,8 @@
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
 
-    // klik area gelap untuk close
     overlay.addEventListener('click', closeModal);
 
-    // ESC untuk close
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
         closeModal();
