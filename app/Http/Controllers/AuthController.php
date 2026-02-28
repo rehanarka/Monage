@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Facades\Socialite;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -32,18 +33,33 @@ class AuthController extends Controller
 
     public function handleGoogleCallback()
     {
-        $user = Socialite::driver('google')->user();
-        $existingUser = User::where('google_id', $user->getId())->first();
+        $googleUser = Socialite::driver('google')->user();
 
-        if (!$existingUser) {
-            User::create([
-                'username' => $user->getName(),
-                'email' => $user->getEmail(),
-                'google_id' => $user->getId(),
+        $user = User::where('google_id', $googleUser->getId())
+            ->orWhere('email', $googleUser->getEmail())
+            ->first();
+
+        if (!$user) {
+            $user = User::create([
+                'username'  => Str::random(6),
+                'email'     => $googleUser->getEmail(),
+                'name'      => $googleUser->getName(),
+                'google_id' => $googleUser->getId(),
+                'avatar'    => $googleUser->getAvatar(),
             ]);
+        } else {
+            if (!$user->google_id) {
+                $user->google_id = $googleUser->getId();
+                $user->avatar = $googleUser->getAvatar();
+                $user->save();
+            }
         }
 
-        return redirect('/dashboard');
+        Auth::login($user, true);
+
+        request()->session()->regenerate();
+
+        return redirect()->route('dashboard.index'); 
     }
 
     public function login(Request $request)
@@ -61,5 +77,13 @@ class AuthController extends Controller
         return back()
             ->withErrors(['username' => 'Invalid username or password'])
             ->onlyInput('username');
+    }
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }

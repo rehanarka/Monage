@@ -14,6 +14,7 @@ Route::get('/login', function(){
     return view('auth.login');  
 })->name('login');
 
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 
 Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
@@ -21,6 +22,5 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
-
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
 });

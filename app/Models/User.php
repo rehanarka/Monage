@@ -11,10 +11,12 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
+        'name',
         'email',
         'google_id',
         'username',
         'password',
+        'avatar',
     ];
 
     protected $hidden = [

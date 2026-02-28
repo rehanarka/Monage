@@ -1,29 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Yatra+One&display=swap');
 @import 'tailwindcss';
+
+@font-face {
+  font-family: "DollarBill";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/public/fonts/DollarBill.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Pix32";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/public/fonts/Pix32.ttf")format("truetype");
+}
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
-    
-}
-.font-poppins {
-  @apply font-sans;
-}
 
+@theme {
+  --font-dollar: 'DollarBill', cursive;
+  --font-pixel: 'Pix32', cursive;
+  --font-poppins: 'Poppins', sans-serif;
+  --font-yatra: "Yatra One", cursive;
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+  'Segoe UI Symbol', 'Noto Color Emoji';
+}
 @layer utilities {
-  /* Hilangkan spinner Chrome, Safari, Edge */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
 
-  /* Hilangkan spinner Firefox */
   input[type="number"] {
     -moz-appearance: textfield;
   }
 }
-
