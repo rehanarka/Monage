@@ -15,6 +15,13 @@
   font-display: swap;
   src: url("/public/fonts/Pix32.ttf")format("truetype");
 }
+@font-face {
+  font-family: "Popstar";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/public/fonts/Popstar.otf")format("opentype");
+}
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -25,7 +32,8 @@
   --font-dollar: 'DollarBill', cursive;
   --font-pixel: 'Pix32', cursive;
   --font-poppins: 'Poppins', sans-serif;
-  --font-yatra: "Yatra One", cursive;
+  --font-yatra: "Yatra", cursive;
+  --font-popstar: "Popstar", cursive;
   --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
   'Segoe UI Symbol', 'Noto Color Emoji';
 }

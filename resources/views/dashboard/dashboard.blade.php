@@ -7,11 +7,11 @@
         @vite('resources/css/app.css')
     <title>Monage Dashboard</title>
 </head>
-<body class="bg-slate-200 pt-18 lg:overflow-hidden">
+<body class="bg-slate-200 pt-18">
     
     <header class="font-poppins bg-linear-to-r from-blue-600 to-indigo-600 backdrop-blur-3xl fixed top-0 left-0 w-full h-18 flex items-center justify-between px-6 border-b-2 border-indigo-700 shadow-2xl">
     <div class="flex">    
-        <img src="/image/logo.png" alt="" class="w-10 h-10"><span class="text-white ml-2 mt-1 underline text-xl font-dollar">Monage</span>
+        <img src="/image/logo.png" alt="" class="w-10 h-10"><span class="text-white ml-2 mt-1 text-2xl font-popstar">Monage</span>
     </div>
         <nav>
             <ul class="flex space-x-6 text-xl font-bold">
@@ -27,7 +27,7 @@
     <img id="userDropdown" src="{{ Auth::user()->avatar ?? '/image/user.png' }}" alt="Profile" class="w-9 h-9 rounded-full ring-2 hover:cursor-pointer ring-white/60 object-cover"/>
     </button>
     <div id="userMenu" class="hidden absolute right-0 mt-3 w-48 rounded-xl bg-white shadow-xl border border-gray-200 overflow-hidden">
-        <a href="{{ route('dashboard.index') }}" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 transition">Profile</a>
+        <a href="/profile" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 transition">Profile</a>
         <button type="button" class="w-full text-left px-4 py-3 hover:cursor-pointer text-red-600 hover:bg-red-50 transition" onclick="confirmLogout()">Logout</button>
     </div>
 
@@ -135,7 +135,7 @@
                     </div>
                     <p class="text-lg font-semibold italic">Saldo Anda Saat Ini</p>
                 </div>
-                <div class="flex ml-4">
+                <div class="flex ml-4 text-green-500">
                     <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($balance, 0, ',', '.') }}</span>
                 </div>
                 <div class="ml-4 pt-2 text-md"></div>
@@ -146,9 +146,9 @@
                     <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
                         <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
                     </div>
-                    <p class="text-lg font-semibold italic">Pemasukan Bulan Ini</p>
+                    <p class="text-lg font-semibold italic ">Pemasukan Bulan Ini</p>
                 </div>
-                <div class="flex ml-4">
+                <div class="flex ml-4 text-green-500">
                     <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyIncome, 0, ',', '.') }}</span>
                 </div>
                 <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
@@ -161,8 +161,8 @@
                     </div>
                     <p class="text-lg font-semibold italic">Pengeluaran Bulan Ini</p>
                 </div>
-                <div class="flex ml-4">
-                    <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyExpenses, 0, ',', '.') }}</span>
+                <div class="flex ml-4 text-red-500">
+                    <p class="text-2xl font-bold  mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyExpenses, 0, ',', '.') }}</span>
                 </div>
                 <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
             </div>
@@ -213,7 +213,6 @@
 
     const openBtn = document.getElementById('openBtn');
     const closeBtn = document.getElementById('closeBtn');
-    const cancelBtn = document.getElementById('cancelBtn');
 
     function openModal() {
         modal.classList.remove('hidden');
@@ -242,7 +241,6 @@
 
     openBtn.addEventListener('click', openModal);
     closeBtn.addEventListener('click', closeModal);
-    cancelBtn.addEventListener('click', closeModal);
 
     overlay.addEventListener('click', closeModal);
 

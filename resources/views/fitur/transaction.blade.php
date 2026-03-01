@@ -19,15 +19,15 @@
         </nav>
         <div class="flex gap-4">
 
-<div class="relative">
-    <button type="button" class="flex items-center gap-3 text-white hover:text-gray-200 transition" onclick="toggleUserMenu()">
-    <span class="text-lg font-semibold">Hai, {{ Auth::user()->name ?? 'Monager' }}</span>
-    <img id="userDropdown" src="{{ Auth::user()->avatar ?? '/image/user.png' }}" alt="Profile" class="w-9 h-9 rounded-full ring-2 hover:cursor-pointer ring-white/60 object-cover"/>
-    </button>
-    <div id="userMenu" class="hidden absolute right-0 mt-3 w-48 rounded-xl bg-white shadow-xl border border-gray-200 overflow-hidden">
-        <a href="{{ route('dashboard.index') }}" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 transition">Profile</a>
-        <button type="button" class="w-full text-left px-4 py-3 hover:cursor-pointer text-red-600 hover:bg-red-50 transition" onclick="confirmLogout()">Logout</button>
-    </div>
+    <div class="relative">
+        <button type="button" class="flex items-center gap-3 text-white hover:text-gray-200 transition" onclick="toggleUserMenu()">
+        <span class="text-lg font-semibold">Hai, {{ Auth::user()->name ?? 'Monager' }}</span>
+        <img id="userDropdown" src="{{ Auth::user()->avatar ?? '/image/user.png' }}" alt="Profile" class="w-9 h-9 rounded-full ring-2 hover:cursor-pointer ring-white/60 object-cover"/>
+        </button>
+        <div id="userMenu" class="hidden absolute right-0 mt-3 w-48 rounded-xl bg-white shadow-xl border border-gray-200 overflow-hidden">
+            <a href="/profile" class="block px-4 py-3 text-gray-700 hover:bg-gray-100 transition">Profile</a>
+            <button type="button" class="w-full text-left px-4 py-3 hover:cursor-pointer text-red-600 hover:bg-red-50 transition" onclick="confirmLogout()">Logout</button>
+        </div>
 
     <form id="logoutForm" method="POST" action="{{ route('logout') }}" class="hidden">
         @csrf
@@ -54,7 +54,7 @@
         document.getElementById('logoutForm').submit();
         }
     }
-</script>
+    </script>
         <script>
         function confirmLogout() {
             const confirmAction = confirm("Apakah Anda yakin ingin logout?");
@@ -127,11 +127,6 @@
                 <button id="openBtn" name="openBtn" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer w-fit h-10 px-3 rounded-md font-semibold font-poppins text-white shadow-lg border-white border">+ Add Transaction</button>
                 <form method="GET" action="{{ route('transactions.index') }}" class="">
                     <input type="month" id="month" name="month" value="{{ old('month', request('month', now()->format('Y-m'))) }}" class="bg-white hover:cursor-pointer w-fit h-10 rounded-md px-2 font-semibold font-poppins shadow-lg border-blue-300 border">
-                    <select name="type" id="type" class="bg-white h-10 hover:cursor-pointer rounded-md font-semibold font-poppins px-3 shadow-lg border-blue-300 border">
-                        <option value="all">All</option>
-                        <option value="income">Income</option>
-                        <option value="expense">Expense</option>
-                    </select>
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer w-fit h-10 px-3 rounded-md font-semibold font-poppins text-white shadow-lg border-white border">Filter</button>
                 </form>
             </div>
@@ -174,71 +169,102 @@
             </div>
         </div>
 
-        <div class="w-full mx-5 h-full bg-white mt-10 rounded-2xl border border-slate-100 shadow-md p-5">
-            <div class="flex gap-4 font-semibold  ">
-                <input id="datePicker" type="date" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                <select name="category" id="categorySelect" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                    @foreach ( $categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                <select name="type" id="type" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                    <option value="all">All</option>
-                    <option value="income">Income</option>
-                    <option value="expense">Expense</option>
-                </select>
-                <button class="bg-blue-500 hover:scale-110 transition-transform transform duration-150 hover:bg-blue-600 hover:cursor-pointer text-white px-4 py-2 rounded-md shadow-md">Filter</button>
+        <div class="w-full mx-5 h-full bg-white mt-4 rounded-2xl border border-slate-100 shadow-md p-5 ">
+            <form action="{{ route('transactions.index') }}" method="get">
+                <div class="flex gap-4 font-semibold  ">
+                    <input name="startDate" type="date" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
+                    <p class="mt-2">-</p>
+                    <input name="endDate" type="date" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
+                    <select name="type" id="type" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
+                        <option value="all">All</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                    <button type="submit" class="bg-blue-500 hover:scale-110 transition-transform transform duration-150 hover:bg-blue-600 hover:cursor-pointer text-white px-4 py-2 rounded-md shadow-md">Filter</button>
+                </div>
+            </form>
+            <div class="overflow-y-auto">
+                <table class="bg-white w-full rounded-lg border border-slate-100 shadow-md h-full mt-6">
+                    <thead class="bg-slate-100 text-center rounded-lg">
+                        <tr>
+                            <th class="border border-slate-300 px-4 py-2">Date</th>
+                            <th class="border border-slate-300 px-4 py-2">Description</th>
+                            <th class="border border-slate-300 px-4 py-2">Category</th>
+                            <th class="border border-slate-300 px-4 py-2">Type</th>
+                            <th class="border border-slate-300 px-4 py-2">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($transactions as $transaction )
+                            <tr class="text-center">
+                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->transaction_date->format('d M Y') }}</td>
+                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->description ?? '-' }}</td>
+                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->category->name }}</td>
+                                <td class="border border-slate-300 px-4 py-2">
+                                    <span class="px-3 py-1 rounded-full text-sm font-semibold
+                                        {{ $transaction->type === 'income' 
+                                            ? 'bg-green-100 text-green-600' 
+                                            : 'bg-red-100 text-red-600' }}">
+                                        {{ ucfirst($transaction->type) }}
+                                    </span>
+                                </td>
+                                <td class="border border-slate-300 px-4 py-2">Rp. {{ number_format($transaction->amount, 0, ',', '.') }}</td>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-gray-500">No transactions found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                <div class="mt-4">{{ $transactions->links() }}</div>
             </div>
         </div>
-        <table >
-
-        </table>
     </main>
-                <script>
-    const modal = document.getElementById('modal');
-    const overlay = document.getElementById('overlay');
-    const modalBox = document.getElementById('modalBox');
+        <script>
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        const modalBox = document.getElementById('modalBox');
 
-    const openBtn = document.getElementById('openBtn');
-    const closeBtn = document.getElementById('closeBtn');
-    const cancelBtn = document.getElementById('cancelBtn');
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
 
-    function openModal() {
-        modal.classList.remove('hidden');
+        function openModal() {
+            modal.classList.remove('hidden');
 
-        requestAnimationFrame(() => {
-        overlay.classList.remove('opacity-0');
-        overlay.classList.add('opacity-100');
+            requestAnimationFrame(() => {
+            overlay.classList.remove('opacity-0');
+            overlay.classList.add('opacity-100');
 
-        modalBox.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
-        modalBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
-        });
-    }
-
-    function closeModal() {
-
-        overlay.classList.remove('opacity-100');
-        overlay.classList.add('opacity-0');
-
-        modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
-        modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
-
-        setTimeout(() => {
-        modal.classList.add('hidden');
-        }, 300);
-    }
-
-    openBtn.addEventListener('click', openModal);
-    closeBtn.addEventListener('click', closeModal);
-    cancelBtn.addEventListener('click', closeModal);
-
-    overlay.addEventListener('click', closeModal);
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-        closeModal();
+            modalBox.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
+            modalBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+            });
         }
-    });
+
+        function closeModal() {
+
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+
+            modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+            modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
+
+            setTimeout(() => {
+            modal.classList.add('hidden');
+            }, 300);
+        }
+
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+
+        overlay.addEventListener('click', closeModal);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+            closeModal();
+            }
+        });
     </script>
 </body>
 </html>

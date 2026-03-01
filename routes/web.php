@@ -21,6 +21,9 @@ Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profile', function(){
+        return view('fitur.profile');
+    });
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::post('/dashboard', [DashboardController::class, 'store'])->name('dashboard.store');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');

@@ -12,11 +12,15 @@ class TransactionController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'startDate' => ['nullable', 'date'],
+            'endDate' => ['nullable', 'date', 'after_or_equal:startDate'],
+        ]);
+
         $user = Auth::user();
         $now = Carbon::now();
         $monthStr = $request->query('month', $now->format('Y-m'));
         $month = Carbon::createFromFormat('Y-m', $monthStr)->startOfMonth();
-        $type = $request->query('type', 'all');
     
         $categories = Category::query()
             ->whereNull('user_id')
@@ -24,10 +28,26 @@ class TransactionController extends Controller
             ->orderBy('name')
             ->get();
 
-        $transactions = $user->transactions()
+        $transactionsQuery = $user->transactions()
             ->with('category')
-            ->orderByDesc('transaction_date')
-            ->paginate(10);
+            ->orderByDesc('transaction_date');
+
+            if($request->query('type') && in_array($request->query('type'), ['income', 'expense'])){
+                $transactionsQuery->where('type', $request->query('type'));
+            }
+
+            if($request->filled('startDate')){
+                $transactionsQuery->whereDate('transaction_date', '>=', $request->startDate);
+            }
+
+            if($request->filled('endDate')){
+                $transactionsQuery->whereDate('transaction_date', '<=', $request->endDate);
+            }
+
+        $transactions = $transactionsQuery
+            ->paginate(4)
+            ->withQueryString();
+
 
         $totals = Transaction::where('user_id', $user->id)
         ->whereMonth('transaction_date', $month->month)
