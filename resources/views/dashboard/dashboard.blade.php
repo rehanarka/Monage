@@ -90,7 +90,7 @@
                     class="absolute top-4 right-4 text-2xl hover:cursor-pointer">&times;
                 </button>
                 <h2 class="text-xl font-bold mb-4">Tambah Transaksi</h2>
-                <form method="post" action="{{ route('transactions.store') }}">
+                <form method="post" action="{{ route('dashboard.store') }}">
                     @csrf
                     <h1 class="font-semibold text-md pb-1">Type</h1>
                     <div class="flex gap-4">
@@ -104,15 +104,15 @@
                     <select name="category_id" class="border-2 w-full border-gray-100 bg-slate-50">
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}"
-                            {{ $cat->name }}
                             {{ old('category_id') == $cat->id ? 'selected' : '' }}>
-                            </option>
+                            {{ $cat->name }}
+                        </option>
                         @endforeach
                     </select>
                     <h1 class="font-semibold text-md py-1">Total Transaction</h1>
-                    <input type="number" name="amount" id="amount" placeholder="Jumlah Transaksi" class="border-2 w-full pl-1 border-gray-100 bg-slate-50">
+                    <input type="number" name="amount" value="{{ old('amount') }}" id="amount" placeholder="Jumlah Transaksi" class="border-2 w-full pl-1 border-gray-100 bg-slate-50">
                     <h1 class="font-semibold text-md py-1">Description</h1>
-                    <input type="text" name="description" id="description" placeholder="Deskripsi (Opsional)" class="pl-1 border-2 w-full border-gray-100 bg-slate-50">
+                    <input type="text" name="description" autocomplete="off" autocapitalize="on" id="description" value="{{ old('description') }}" placeholder="Deskripsi (Opsional)" class="pl-1 border-2 w-full border-gray-100 bg-slate-50">
                     <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white w-full mt-4 p-2 rounded-md hover:cursor-pointer hover:scale-105 transition-transform duration-150 active:scale-90 active:bg-blue-500 ">Tambah Transaksi</button>
                     @if ($errors->any())
                     <script>

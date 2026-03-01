@@ -11,10 +11,9 @@
     <div class="h-screen w-screen flex justify-center items-center bg-gray-100">
         <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row backdrop-blur-xl border-2 border-white/20 rounded-2xl shadow-2xl flex flex-col p-6 md:p-0 md:rounded-2xl pt-10 pb-10 px-6">
             <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-linear-to-br backdrop-blur-3xl from-blue-600/80 to-indigo-900/80 md:rounded-2xl p-4">
-                <h1 class="text-[35px] text-white font-extrabold font-sans">WELCOME BACK</h1>
-                <img src="/image/logo.png" alt="Monage Logo" class="w-52 h-52">
+                <h1 class="text-[35px] text-white font-extrabold font-sans text-shadow-blue-900">WELCOME BACK</h1>
+                <img src="/image/logo.png" alt="Monage Logo">
                 <h1 class="text-sm text-gray-200 font-sans text-center">Manage your money efficiently and make better financial decisions every day</h1>
-                <a href="/login" class="text-center bg-linear-to-br from-blue-900 to-indigo-500 font-semibold italic ring-2 ring-white transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-indigo-300 font-sans text-white rounded-md p-2 w-40 mt-6">Login</a>
             </div>
             <div class="md:flex md:flex-col md:justify-center md:p-7 md:w-1/2">
                 <div class="flex flex-col justify-center items-center text-center">
@@ -28,7 +27,9 @@
                     <input type="text" autocomplete="off" placeholder="Enter your username" name="username" id="username" class="border border-gray-300 rounded-md p-2 w-full">
                     <h1 class="italic font-semibold pt-4">Password</h1>
                     <input type="password" autocomplete="off" placeholder="Enter your password" name="password" id="password" class="border border-gray-300 rounded-md p-2 w-full">
-                    <button class="bg-blue-500 font-semibold italic transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-blue-600 font-sans text-white rounded-md p-2 w-full mt-6">Register</button>
+                    <p class="text-sm pt-1 text-end mt-2">Already have an account? <a href="/login" class="text-blue-500 ">Login</a></p>
+                    <button type="submit" class="bg-blue-500 font-semibold italic transition-transform transform duration-200 hover:scale-110 hover:cursor-pointer active:hover:scale-90 hover:bg-blue-600 font-sans text-white rounded-md p-2 w-full mt-2">Register</button>
+                    
                     @if ($errors->first())
                         <div class="text-red-500 text-sm text-center">{{ $errors->first() }}</div>
                     @elseif (session('success'))

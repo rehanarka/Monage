@@ -10,11 +10,14 @@ use Carbon\Carbon;
 
 class TransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $now = Carbon::now();
-
+        $monthStr = $request->query('month', $now->format('Y-m'));
+        $month = Carbon::createFromFormat('Y-m', $monthStr)->startOfMonth();
+        $type = $request->query('type', 'all');
+    
         $categories = Category::query()
             ->whereNull('user_id')
             ->orWhere('user_id', $user->id)
@@ -26,13 +29,19 @@ class TransactionController extends Controller
             ->orderByDesc('transaction_date')
             ->paginate(10);
 
-        $monthlyIncome = Transaction::where('user_id', $user->id)
-        ->where('type', 'income')
-        ->whereMonth('transaction_date', now()->month)
-        ->whereYear(('transaction_date'), now()->year)
-        ->sum('amount');
+        $totals = Transaction::where('user_id', $user->id)
+        ->whereMonth('transaction_date', $month->month)
+        ->whereYear('transaction_date', $month->year)
+        ->selectRaw("
+            SUM(CASE WHEN type ='income' then amount ELSE 0 END) as income,
+            SUM(CASE WHEN type ='expense' then amount ELSE 0 END) as expense")
+        ->first();
+        
 
-        return view('fitur.transaction', compact('categories', 'transactions', 'monthlyIncome'));
+        $monthlyIncome = $totals->income ?? 0;
+        $monthlyExpense = $totals->expense ?? 0;
+        $netbalance = $monthlyIncome - $monthlyExpense;
+        return view('fitur.transaction', compact('categories', 'transactions', 'monthlyIncome', 'monthlyExpense', 'netbalance'));
     }
 
     public function store(Request $request)
@@ -67,6 +76,6 @@ class TransactionController extends Controller
             'description' => $data['description'] ?? null,
         ]);
 
-        return redirect()->route('dashboard.index')->with('success', 'Transaksi berhasil ditambahkan!');
+        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil ditambahkan!');
     }
 }
