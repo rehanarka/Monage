@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -28,4 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/dashboard', [DashboardController::class, 'store'])->name('dashboard.store');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::put('/profile', [ProfileController::class, 'updatePassword'])->name('profile.passwordChange');
+    Route::post('/profile/otp', [ProfileController::class, 'sendOtp'])->name('profile.password.otp');
+    Route::put('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.emailChange');
 });

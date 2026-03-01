@@ -1,12 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        @vite('resources/css/app.css')
-    <title>Monage</title>
-</head>
-<body class="overflow-hidden">
+@extends('layouts.auth')
+
+@section('content')
     <img src="/image/blurry-gradient-haikei (2).png" alt="" class="w-screen h-screen absolute">
     <div class="h-screen w-screen flex justify-center items-center bg-gray-100 z-10">
         <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row backdrop-blur-xl border-2 border-white/20 rounded-2xl shadow-2xl flex flex-col p-6 md:p-0 md:rounded-2xl pt-10 pb-10 px-6">
@@ -46,5 +40,4 @@
             </div>
         </div>
     </div>
-</body>
-</html>
+@endsection

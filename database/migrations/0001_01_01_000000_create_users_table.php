@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('password')->nullable();
             $table->string('avatar')->nullable();
             $table->rememberToken();
+            $table->string('otp')->nullable();
             $table->timestamps();
         });
 
