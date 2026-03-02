@@ -12,7 +12,7 @@
             <div class="md:flex md:flex-col md:justify-center md:p-7 md:w-1/2">
                 <div class="flex flex-col justify-center items-center text-center">
                     <H1 class="md:hidden">logo</H1>
-                    <h1 class="text-sm font-bold text-center">Welcome To Monage</h1>
+                    <h1 class="text-sm font-bold text-center font-poppins">Welcome To Monage</h1>
                     <h1 class="text-gray-400 pb-10">Please log in using the form below</h1>
                 </div>
                 <form action="/login" method="post">

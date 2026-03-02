@@ -69,7 +69,7 @@
                         <button type="button"onclick="document.getElementById('sendOtpForm').submit();"class="bg-slate-200 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-slate-300 active:scale-95 transition">Send OTP</button>
                     </div>
                 </div>
-
+                
                 <button type="submit"class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition">Update Password</button>
                 @if ($errors->first())
                     <p class="text-red-500 text-sm text-center">{{ $errors->first() }}</p>
