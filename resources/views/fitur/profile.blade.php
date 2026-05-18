@@ -1,92 +1,95 @@
-@extends('layouts.auth')
+@extends('layouts.app')
+
+@section('title', 'Profile - Monage')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-blue-500 to-indigo-600 py-10 px-4">
-    <div class="max-w-5xl mx-auto space-y-8">
-        <div class="bg-white/20 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/30 flex items-center gap-6">
-            <div class="relative">
-                <img src="https://ui-avatars.com/api/?name={{ urlencode(auth()->user()->name) }}"
-                    class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md">
-            </div>
-            <div>
-                <h2 class="text-2xl font-bold text-white">{{ auth()->user()->name }}</h2>
-                <p class="text-white/80">{{ auth()->user()->email }}</p>
+@php
+    $displayName = auth()->user()->name ?? auth()->user()->username ?? 'Monager';
+    $displayEmail = auth()->user()->email ?? 'Email belum diatur';
+@endphp
+<main class="page-shell">
+    <section class="panel overflow-hidden">
+        <div class="bg-blue-700 px-5 py-8 text-white sm:px-8">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <img src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=ffffff&color=1d4ed8"
+                    alt="{{ $displayName }}"
+                    class="h-24 w-24 rounded-lg border-4 border-white/40 object-cover shadow-sm">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-wide text-blue-100">Profile</p>
+                    <h1 class="mt-1 text-3xl font-bold tracking-normal">{{ $displayName }}</h1>
+                    <p class="mt-2 text-sm text-blue-100">{{ $displayEmail }}</p>
+                </div>
             </div>
         </div>
-        <div class="grid md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl shadow-lg p-6">
-                <h3 class="text-lg font-semibold mb-4">Profile Information</h3>
+    </section>
 
-                <form method="POST" action="{{ route('profile.emailChange') }}">
-                    @csrf
-                    @method('PUT')
+    <section class="mt-6 grid gap-6 lg:grid-cols-2">
+        <div class="panel p-6">
+            <h2 class="text-lg font-bold text-slate-900">Profile Information</h2>
+            <p class="mt-1 text-sm text-slate-500">Update nama dan email akun kamu.</p>
 
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium">Name</label>
-                            <input type="text" name="name" autocomplete="off" value="{{ auth()->user()->name }}"
-                                class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-400 outline-none">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium">Email</label>
-                            <input type="email" autocomplete="off" name="email" value="{{ auth()->user()->email }}"
-                                class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-400 outline-none">
-                        </div>
-
-                        <button type="submit"
-                                class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition">
-                            Save Changes
-                        </button>
-                        @if (session('success_email'))
-                            <p class="text-green-500 text-sm text-center">{{ session('success_email') }}</p>
-                        @endif
-                    </div>
-                </form>
-            </div>
-
-            <div class="bg-white rounded-2xl shadow-lg p-6">
-                <h3 class="text-lg font-semibold mb-4">Change Password</h3>
-
-            <div class="">
-            <form id="updatePasswordForm" method="POST" action="{{ route('profile.passwordChange') }}"class="space-y-4">
+            <form method="POST" action="{{ route('profile.emailChange') }}" class="mt-5 space-y-4">
                 @csrf
                 @method('PUT')
+
                 <div>
-                    <label class="block text-sm font-medium">New Password</label>
-                    <input type="password" autocomplete="off" name="password" class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-400 outline-none">
+                    <label for="name" class="form-label">Name</label>
+                    <input id="name" type="text" name="name" autocomplete="off" value="{{ auth()->user()->name ?? auth()->user()->username }}" class="form-control">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium">Confirm New Password</label>
-                    <input type="password" autocomplete="off" name="password_confirmation" class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-400 outline-none">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" type="email" autocomplete="off" name="email" value="{{ auth()->user()->email }}" class="form-control">
+                </div>
+
+                @if (session('success_email'))
+                    <p class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success_email') }}</p>
+                @endif
+
+                <button type="submit" class="btn-primary w-full sm:w-auto">Save Changes</button>
+            </form>
+        </div>
+
+        <div class="panel p-6">
+            <h2 class="text-lg font-bold text-slate-900">Change Password</h2>
+            <p class="mt-1 text-sm text-slate-500">Gunakan OTP untuk mengamankan perubahan password.</p>
+
+            <form id="updatePasswordForm" method="POST" action="{{ route('profile.passwordChange') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="password" class="form-label">New Password</label>
+                    <input id="password" type="password" autocomplete="off" name="password" class="form-control">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium">OTP</label>
-                    <div class="flex items-center gap-3 mt-1">
-                        <input type="text" maxlength="4" autocomplete="off" name="otp" class="w-24 px-4 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-blue-400 outline-none">
-                        <button type="button"onclick="document.getElementById('sendOtpForm').submit();"class="bg-slate-200 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-slate-300 active:scale-95 transition">Send OTP</button>
+                    <label for="password_confirmation" class="form-label">Confirm New Password</label>
+                    <input id="password_confirmation" type="password" autocomplete="off" name="password_confirmation" class="form-control">
+                </div>
+
+                <div>
+                    <label for="otp" class="form-label">OTP</label>
+                    <div class="grid gap-3 sm:grid-cols-[120px_auto]">
+                        <input id="otp" type="text" maxlength="4" autocomplete="off" name="otp" class="form-control">
+                        <button type="button" onclick="document.getElementById('sendOtpForm').submit();" class="btn-secondary">Send OTP</button>
                     </div>
                 </div>
-                
-                <button type="submit"class="mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition">Update Password</button>
+
                 @if ($errors->first())
-                    <p class="text-red-500 text-sm text-center">{{ $errors->first() }}</p>
+                    <p class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</p>
                 @endif
                 @if (session('success_otp'))
-                    <p class="text-green-500 text-sm text-center">{{ session('success_otp') }}</p>
+                    <p class="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success_otp') }}</p>
                 @endif
+
+                <button type="submit" class="btn-primary w-full sm:w-auto">Update Password</button>
             </form>
 
             <form id="sendOtpForm" action="{{ route('profile.password.otp') }}" method="POST" class="hidden">
                 @csrf
             </form>
-
         </div>
-            </div>
-        </div>
-
-    </div>
-</div>
+    </section>
+</main>
 @endsection

@@ -6,10 +6,10 @@
     @vite('resources/css/app.css')
 
     <title>@yield('title', 'Monage')</title>
-    @stack('parti')
+    @stack('styles')
 </head>
 
-<body class="bg-slate-200 min-h-screen">
+<body class="min-h-screen bg-slate-100 font-poppins">
 
     @include('partials.header')
 

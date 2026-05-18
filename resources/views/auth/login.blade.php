@@ -1,9 +1,9 @@
 @extends('layouts.auth')
 
 @section('content')
-    <img src="/image/blurry-gradient-haikei (2).png" alt="" class="w-screen h-screen absolute">
-    <div class="h-screen w-screen flex justify-center items-center bg-gray-100 z-10">
-        <div class="w-80 md:w-200 md:h-fit h-fit bg-white md:flex md:flex-row backdrop-blur-xl border-2 border-white/20 rounded-2xl shadow-2xl flex flex-col p-6 md:p-0 md:rounded-2xl pt-10 pb-10 px-6">
+    <img src="/image/blurry-gradient-haikei (2).png" alt="" class="fixed inset-0 h-full w-full object-cover">
+    <div class="relative z-10 flex min-h-screen items-center justify-center bg-slate-900/10 px-4 py-6">
+        <div class="w-full max-w-sm bg-white md:max-w-5xl md:h-fit h-fit md:flex md:flex-row backdrop-blur-xl border border-white/30 rounded-2xl shadow-2xl flex flex-col p-6 md:p-0 pt-8 pb-8">
             <div class="hidden md:flex md:flex-col md:w-1/2 md:items-center pt-24 md:bg-linear-to-br backdrop-blur-3xl from-blue-600/80 to-indigo-900/80 md:rounded-2xl p-4">
                 <h1 class="text-[35px] text-white font-extrabold font-poppins text-shadow-blue-900">WELCOME BACK</h1>
                 <img src="/image/logo.png" alt="Monage Logo" class="">
@@ -11,7 +11,7 @@
             </div>
             <div class="md:flex md:flex-col md:justify-center md:p-7 md:w-1/2">
                 <div class="flex flex-col justify-center items-center text-center">
-                    <H1 class="md:hidden">logo</H1>
+                    <img src="/image/logo.png" alt="Monage Logo" class="size-20 md:hidden">
                     <h1 class="text-sm font-bold text-center font-poppins">Welcome To Monage</h1>
                     <h1 class="text-gray-400 pb-10">Please log in using the form below</h1>
                 </div>
@@ -27,8 +27,11 @@
                         <div class="text-red-500 text-sm text-center">{{ $errors->first() }}</div>
                     @endif
                 </form>
-                <h1 class="pt-4 text-center md:hidden">Dont have account? <a href="/" class="text-blue-500">Register</a></h1>
-                <h1 class="text-center text-gray-400 mt-8">⎯⎯⎯⎯⎯⎯⎯ Log in With ⎯⎯⎯⎯⎯⎯⎯</h1>
+                <div class="flex items-center gap-3 text-gray-400 mt-8">
+                    <span class="h-px flex-1 bg-gray-300"></span>
+                    <span class="text-sm">Log in With</span>
+                    <span class="h-px flex-1 bg-gray-300"></span>
+                </div>
                 <a href="/auth/google/redirect" class="flex items-center justify-center bg-white border border-gray-300 rounded-lg px-4 py-2 mt-4 hover:bg-gray-100 shadow">
                     <img src="https://cdn-icons-png.flaticon.com/512/281/281764.png" class="w-6 h-6 mr-2" alt="Google Logo">
                     <span class="font-medium text-gray-700">Sign in with Google</span>

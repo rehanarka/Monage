@@ -1,198 +1,197 @@
 @extends('layouts.app')
 
+@section('title', 'Transaction - Monage')
+
 @section('content')
-    <main class="mt-4 overflow-hidden mx-4 ">
-        <div id="modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div id="overlay"
-            class="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 transition-opacity duration-300">
-        </div>
-            <div id="modalBox" class="bg-white w-full max-w-lg rounded-2xl p-6 relative">
-                <button id="closeBtn"class="absolute top-4 right-4 text-2xl hover:cursor-pointer">&times;</button>
-                <h2 class="text-xl font-bold mb-4">Tambah Transaksi</h2>
-                <form method="post" action="{{ route('transactions.store') }}">
-                    @csrf
-                    <h1 class="font-semibold text-md pb-1">Type</h1>
-                    <div class="flex gap-4">
-                        <select name="type" id="type" class="border-2 w-1/2 border-gray-100 bg-slate-50">
+@php
+    $summaryCards = [
+        ['label' => 'Total Income', 'value' => $monthlyIncome, 'tone' => 'text-emerald-700', 'icon' => 'I', 'iconClass' => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'],
+        ['label' => 'Total Expense', 'value' => $monthlyExpense, 'tone' => 'text-rose-700', 'icon' => 'E', 'iconClass' => 'bg-rose-50 text-rose-700 ring-1 ring-rose-100'],
+        ['label' => 'Net Balance', 'value' => $netbalance, 'tone' => $netbalance >= 0 ? 'text-blue-700' : 'text-rose-700', 'icon' => 'N', 'iconClass' => 'bg-blue-50 text-blue-700 ring-1 ring-blue-100'],
+    ];
+@endphp
+
+<main class="page-shell">
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="overlay" class="absolute inset-0 bg-slate-950/50 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+        <div id="modalBox" class="panel relative w-full max-w-lg translate-y-6 scale-95 p-6 opacity-0 transition duration-300">
+            <button id="closeBtn" type="button" class="absolute right-4 top-4 rounded-full p-1 text-2xl leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">&times;</button>
+            <h2 class="text-xl font-bold text-slate-900">Tambah Transaksi</h2>
+            <p class="mt-1 text-sm text-slate-500">Masukkan detail transaksi dengan lengkap.</p>
+
+            <form method="post" action="{{ route('transactions.store') }}" class="mt-5 space-y-4">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="type" class="form-label">Tipe</label>
+                        <select name="type" id="type" class="form-control">
                             <option value="income" {{ old('type') == 'income' ? 'selected' : '' }}>Income</option>
                             <option value="expense" {{ old('type') == 'expense' ? 'selected' : '' }}>Expense</option>
                         </select>
-                        <input type="date" name="transaction_date" id="transaction_date" value="{{ old('transaction_date') }}" class="border-2 w-1/2 border-gray-100 bg-slate-50">
                     </div>
-                    <h1 class="font-semibold text-md py-1">Kategori</h1>
-                    <select name="category_id" class="border-2 w-full border-gray-100 bg-slate-50">
+                    <div>
+                        <label for="transaction_date" class="form-label">Tanggal</label>
+                        <input type="date" name="transaction_date" id="transaction_date" value="{{ old('transaction_date') }}" class="form-control">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="category_id" class="form-label">Kategori</label>
+                    <select id="category_id" name="category_id" class="form-control">
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}"
-                            {{ old('category_id') == $cat->id ? 'selected' : '' }}>
-                            {{ $cat->name }}
-                        </option>
+                            <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
-                    <h1 class="font-semibold text-md py-1">Total Transaction</h1>
-                    <input type="number" name="amount" value="{{ old('amount') }}" id="amount" placeholder="Jumlah Transaksi" class="border-2 w-full pl-1 border-gray-100 bg-slate-50">
-                    <h1 class="font-semibold text-md py-1">Description</h1>
-                    <input type="text" name="description" autocomplete="off" autocapitalize="on" id="description" value="{{ old('description') }}" placeholder="Deskripsi (Opsional)" class="pl-1 border-2 w-full border-gray-100 bg-slate-50">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white w-full mt-4 p-2 rounded-md hover:cursor-pointer hover:scale-105 transition-transform duration-150 active:scale-90 active:bg-blue-500 ">Tambah Transaksi</button>
-                    @if ($errors->any())
-                    <script>
-                        openModal();
-                    </script>
-                    <p class="text-red-500 text-sm text-center">
+                </div>
+
+                <div>
+                    <label for="amount" class="form-label">Nominal</label>
+                    <input type="number" name="amount" value="{{ old('amount') }}" id="amount" placeholder="Contoh: 50000" class="form-control">
+                </div>
+
+                <div>
+                    <label for="description" class="form-label">Deskripsi</label>
+                    <input type="text" name="description" autocomplete="off" id="description" value="{{ old('description') }}" placeholder="Opsional" class="form-control">
+                </div>
+
+                @if ($errors->any())
+                    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
                         @foreach ($errors->all() as $error)
-                            {{ $error }}
+                            <p>{{ $error }}</p>
                         @endforeach
-                    </p>
-                    @endif
-                </form>
-            </div>
-        </div>
-
-        <div class="flex justify-between mx-5 mb-8">
-            <div class="flex flex-col">
-                <h1 class="text-2xl font-semibold font-poppins ">Transaction</h1>
-                <p class="text-md text-gray-600">Manage all your income and expense together</p>
-            </div>
-            <div class="flex gap-5">
-                <button id="openBtn" name="openBtn" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer w-fit h-10 px-3 rounded-md font-semibold font-poppins text-white shadow-lg border-white border">+ Add Transaction</button>
-                <form method="GET" action="{{ route('transactions.index') }}" class="">
-                    <input type="month" id="month" name="month" value="{{ old('month', request('month', now()->format('Y-m'))) }}" class="bg-white hover:cursor-pointer w-fit h-10 rounded-md px-2 font-semibold font-poppins shadow-lg border-blue-300 border">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 hover:cursor-pointer w-fit h-10 px-3 rounded-md font-semibold font-poppins text-white shadow-lg border-white border">Filter</button>
-                </form>
-            </div>
-        </div>
-        <div class="grid md:grid-cols-3 lg:grid-cols-3 gap-4 mx-auto px-4">
-            <div class="flex flex-col  bg-white rounded-2xl border border-slate-100 pb-5 shadow-md mt-">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
                     </div>
-                        <p class="text-lg font-semibold italic">Total Income</p>
-                </div>
-                <div class="pl-3 text-green-600 font-bold text-2xl font-poppins">
-                    <p class="">Rp.<span class="pl-4">{{ number_format($monthlyIncome, 0, ',', '.') }}</span></p>
-                </div>
-            </div>
+                @endif
 
-            <div class="flex flex-col  bg-white rounded-2xl border border-slate-100 pb-5 shadow-md mt-">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
-                    </div>
-                        <p class="text-lg font-semibold italic">Total Expense</p>
-                </div>
-                <div class="pl-3 text-red-600 font-bold text-2xl font-poppins">
-                    <p class="">Rp.<span class="pl-4">{{ number_format($monthlyExpense, 0, ',', '.') }}</span></p>
-                </div>
-            </div>
-
-            <div class="flex flex-col bg-white rounded-2xl border border-slate-100 pb-5 shadow-md mt-">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
-                    </div>
-                        <p class="text-lg font-semibold italic">Net Balance</p>
-                </div>
-                <div class="pl-3 text-green-600 font-bold text-2xl font-poppins">
-                    <p class="">Rp.<span class="pl-4">{{ number_format($netbalance, 0, ',', '.') }}</span></p>
-                </div>
-            </div>
-        </div>
-
-        <div class="w-full h-full bg-white mt-4 rounded-2xl border border-slate-100 shadow-md p-5 ">
-            <form action="{{ route('transactions.index') }}" method="get">
-                <div class="flex gap-4 font-semibold  ">
-                    <input name="startDate" type="date" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                    <p class="mt-2">-</p>
-                    <input name="endDate" type="date" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                    <select name="type" id="type" class="bg-slate-100 hover:cursor-pointer rounded-sm border-slate-50 shadow-md px-4">
-                        <option value="all">All</option>
-                        <option value="income">Income</option>
-                        <option value="expense">Expense</option>
-                    </select>
-                    <button type="submit" class="bg-blue-500 hover:scale-110 transition-transform transform duration-150 hover:bg-blue-600 hover:cursor-pointer text-white px-4 py-2 rounded-md shadow-md">Filter</button>
-                </div>
+                <button type="submit" class="btn-primary w-full">Simpan Transaksi</button>
             </form>
-            <div class="overflow-y-auto">
-                <table class="bg-white w-full rounded-lg border border-slate-100 shadow-md h-full mt-6">
-                    <thead class="bg-slate-100 text-center rounded-lg">
-                        <tr>
-                            <th class="border border-slate-300 px-4 py-2">Date</th>
-                            <th class="border border-slate-300 px-4 py-2">Description</th>
-                            <th class="border border-slate-300 px-4 py-2">Category</th>
-                            <th class="border border-slate-300 px-4 py-2">Type</th>
-                            <th class="border border-slate-300 px-4 py-2">Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($transactions as $transaction )
-                            <tr class="text-center">
-                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->transaction_date->format('d M Y') }}</td>
-                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->description ?? '-' }}</td>
-                                <td class="border border-slate-300 px-4 py-2">{{ $transaction->category->name }}</td>
-                                <td class="border border-slate-300 px-4 py-2">
-                                    <span class="px-3 py-1 rounded-full text-sm font-semibold
-                                        {{ $transaction->type === 'income' 
-                                            ? 'bg-green-100 text-green-600' 
-                                            : 'bg-red-100 text-red-600' }}">
-                                        {{ ucfirst($transaction->type) }}
-                                    </span>
-                                </td>
-                                <td class="border border-slate-300 px-4 py-2">Rp. {{ number_format($transaction->amount, 0, ',', '.') }}</td>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-4 text-gray-500">No transactions found.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                <div class="mt-4">{{ $transactions->links() }}</div>
-            </div>
         </div>
-    </main>
-        <script>
-        const modal = document.getElementById('modal');
-        const overlay = document.getElementById('overlay');
-        const modalBox = document.getElementById('modalBox');
+    </div>
 
-        const openBtn = document.getElementById('openBtn');
-        const closeBtn = document.getElementById('closeBtn');
-        const cancelBtn = document.getElementById('cancelBtn');
+    <section class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-blue-700">Transactions</p>
+            <h1 class="mt-1 text-3xl font-bold tracking-normal text-slate-900">Kelola Transaksi</h1>
+            <p class="mt-2 text-sm text-slate-500">Filter pemasukan dan pengeluaran sesuai periode yang kamu butuhkan.</p>
+        </div>
+        <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <button id="openBtn" name="openBtn" class="btn-primary w-full sm:w-auto">
+                <span class="text-lg leading-none">+</span>
+                Add Transaction
+            </button>
+            <form method="GET" action="{{ route('transactions.index') }}" class="grid grid-cols-[1fr_auto] gap-2">
+                <input type="month" id="month" name="month" value="{{ old('month', request('month', now()->format('Y-m'))) }}" class="form-control min-w-0">
+                <button type="submit" class="btn-secondary">Filter</button>
+            </form>
+        </div>
+    </section>
 
-        function openModal() {
-            modal.classList.remove('hidden');
+    <section class="mt-6 grid gap-4 md:grid-cols-3">
+        @foreach ($summaryCards as $card)
+            <article class="stat-card">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500">{{ $card['label'] }}</p>
+                        <p class="mt-3 text-2xl font-bold tracking-normal {{ $card['tone'] }}">Rp {{ number_format($card['value'], 0, ',', '.') }}</p>
+                    </div>
+                    <div class="stat-icon {{ $card['iconClass'] }}">{{ $card['icon'] }}</div>
+                </div>
+            </article>
+        @endforeach
+    </section>
 
-            requestAnimationFrame(() => {
-            overlay.classList.remove('opacity-0');
-            overlay.classList.add('opacity-100');
+    <section class="panel mt-6 p-5">
+        <form action="{{ route('transactions.index') }}" method="get" class="grid gap-3 md:grid-cols-[1fr_1fr_160px_auto]">
+            <input name="startDate" type="date" value="{{ request('startDate') }}" class="form-control">
+            <input name="endDate" type="date" value="{{ request('endDate') }}" class="form-control">
+            <select name="type" id="filter_type" class="form-control">
+                <option value="all" {{ request('type') === 'all' ? 'selected' : '' }}>All</option>
+                <option value="income" {{ request('type') === 'income' ? 'selected' : '' }}>Income</option>
+                <option value="expense" {{ request('type') === 'expense' ? 'selected' : '' }}>Expense</option>
+            </select>
+            <button type="submit" class="btn-primary w-full md:w-auto">Apply Filter</button>
+        </form>
 
-            modalBox.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
-            modalBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
-            });
-        }
+        <div class="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+            <table class="w-full min-w-[760px] divide-y divide-slate-200 bg-white text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Date</th>
+                        <th class="px-4 py-3">Description</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Type</th>
+                        <th class="px-4 py-3 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($transactions as $transaction)
+                        <tr class="transition hover:bg-slate-50">
+                            <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-700">{{ $transaction->transaction_date->format('d M Y') }}</td>
+                            <td class="px-4 py-3 text-slate-600">{{ $transaction->description ?? '-' }}</td>
+                            <td class="px-4 py-3 text-slate-600">{{ $transaction->category->name }}</td>
+                            <td class="px-4 py-3">
+                                <span class="{{ $transaction->type === 'income' ? 'badge-income' : 'badge-expense' }}">
+                                    {{ ucfirst($transaction->type) }}
+                                </span>
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-3 text-right font-bold {{ $transaction->type === 'income' ? 'text-emerald-700' : 'text-rose-700' }}">
+                                Rp {{ number_format($transaction->amount, 0, ',', '.') }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-4 py-10 text-center text-slate-500">No transactions found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-        function closeModal() {
+        <div class="mt-4">{{ $transactions->links() }}</div>
+    </section>
+</main>
 
-            overlay.classList.remove('opacity-100');
-            overlay.classList.add('opacity-0');
+<script>
+const modal = document.getElementById('modal');
+const overlay = document.getElementById('overlay');
+const modalBox = document.getElementById('modalBox');
+const openBtn = document.getElementById('openBtn');
+const closeBtn = document.getElementById('closeBtn');
 
-            modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
-            modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
+function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 
-            setTimeout(() => {
-            modal.classList.add('hidden');
-            }, 300);
-        }
+    requestAnimationFrame(() => {
+        overlay.classList.remove('opacity-0');
+        overlay.classList.add('opacity-100');
+        modalBox.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
+        modalBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+    });
+}
 
-        openBtn.addEventListener('click', openModal);
-        closeBtn.addEventListener('click', closeModal);
-        cancelBtn.addEventListener('click', closeModal);
+function closeModal() {
+    overlay.classList.remove('opacity-100');
+    overlay.classList.add('opacity-0');
+    modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+    modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
 
-        overlay.addEventListener('click', closeModal);
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }, 300);
+}
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-            closeModal();
-            }
-        });
-    </script>
+openBtn.addEventListener('click', openModal);
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', closeModal);
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+    }
+});
+
+@if ($errors->any())
+    openModal();
+@endif
+</script>
 @endsection

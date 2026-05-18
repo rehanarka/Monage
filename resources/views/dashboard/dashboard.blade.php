@@ -1,248 +1,254 @@
 @extends('layouts.app')
+
+@section('title', 'Dashboard - Monage')
+
 @section('content')
-    <div class="bg-linear-to-r from-blue-600 to-indigo-600 shadow-blue-500 shadow-md ">
-        <div class="mx-auto pt-5 px-14 pb-24">
-            <h1 class="text-3xl font-bold text-white">Ringkasan Bulan Ini</h1>
+@php
+    $stats = [
+        ['label' => 'Saldo Saat Ini', 'value' => $balance, 'tone' => 'text-blue-700', 'icon' => 'S', 'iconClass' => 'bg-blue-50 text-blue-700 ring-1 ring-blue-100'],
+        ['label' => 'Pemasukan Bulan Ini', 'value' => $monthlyIncome, 'tone' => 'text-emerald-700', 'icon' => 'I', 'iconClass' => 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'],
+        ['label' => 'Pengeluaran Bulan Ini', 'value' => $monthlyExpenses, 'tone' => 'text-rose-700', 'icon' => 'E', 'iconClass' => 'bg-rose-50 text-rose-700 ring-1 ring-rose-100'],
+        ['label' => 'Total Pernah Ditabung', 'value' => $income, 'tone' => 'text-slate-900', 'icon' => 'T', 'iconClass' => 'bg-slate-100 text-slate-700 ring-1 ring-slate-200'],
+    ];
+@endphp
+
+<section class="bg-blue-700 text-white">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <p class="text-sm font-semibold uppercase tracking-wide text-blue-100">{{ now()->format('F Y') }}</p>
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold tracking-normal">Ringkasan Bulan Ini</h1>
+                <p class="mt-2 max-w-2xl text-sm text-blue-100">Pantau arus kas, saldo, dan kategori pengeluaran dalam satu layar.</p>
+            </div>
+            <button id="openBtn" class="btn-secondary w-full border-white/20 bg-white text-blue-700 hover:bg-blue-50 sm:w-auto">
+                <span class="text-lg leading-none">+</span>
+                Tambah Transaksi
+            </button>
         </div>
     </div>
-    <main class="-mt-18 mx-8">
-        <div id="modal"
-        class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-        <div id="overlay"
-            class="absolute inset-0 bg-black/50 backdrop-blur-sm opacity-0 transition-opacity duration-300">
-        </div>
-            <div id="modalBox" class="bg-white w-full max-w-lg rounded-2xl p-6 relative">
-                <button id="closeBtn"
-                    class="absolute top-4 right-4 text-2xl hover:cursor-pointer">&times;
-                </button>
-                <h2 class="text-xl font-bold mb-4">Tambah Transaksi</h2>
-                <form method="post" action="{{ route('dashboard.store') }}">
-                    @csrf
-                    <h1 class="font-semibold text-md pb-1">Type</h1>
-                    <div class="flex gap-4">
-                        <select name="type" id="type" class="border-2 w-1/2 border-gray-100 bg-slate-50">
+</section>
+
+<main class="page-shell">
+    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div id="overlay" class="absolute inset-0 bg-slate-950/50 opacity-0 backdrop-blur-sm transition-opacity duration-300"></div>
+        <div id="modalBox" class="panel relative w-full max-w-lg translate-y-6 scale-95 p-6 opacity-0 transition duration-300">
+            <button id="closeBtn" type="button" class="absolute right-4 top-4 rounded-full p-1 text-2xl leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">&times;</button>
+            <h2 class="text-xl font-bold text-slate-900">Tambah Transaksi</h2>
+            <p class="mt-1 text-sm text-slate-500">Catat pemasukan atau pengeluaran baru.</p>
+
+            <form method="post" action="{{ route('dashboard.store') }}" class="mt-5 space-y-4">
+                @csrf
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="type" class="form-label">Tipe</label>
+                        <select name="type" id="type" class="form-control">
                             <option value="income" {{ old('type') == 'income' ? 'selected' : '' }}>Income</option>
                             <option value="expense" {{ old('type') == 'expense' ? 'selected' : '' }}>Expense</option>
                         </select>
-                        <input type="date" name="transaction_date" id="transaction_date" value="{{ old('transaction_date') }}" class="border-2 w-1/2 border-gray-100 bg-slate-50">
                     </div>
-                    <h1 class="font-semibold text-md py-1">Kategori</h1>
-                    <select name="category_id" class="border-2 w-full border-gray-100 bg-slate-50">
+                    <div>
+                        <label for="transaction_date" class="form-label">Tanggal</label>
+                        <input type="date" name="transaction_date" id="transaction_date" value="{{ old('transaction_date') }}" class="form-control">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="category_id" class="form-label">Kategori</label>
+                    <select id="category_id" name="category_id" class="form-control">
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}"
-                            {{ old('category_id') == $cat->id ? 'selected' : '' }}>
-                            {{ $cat->name }}
-                        </option>
+                            <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
-                    <h1 class="font-semibold text-md py-1">Total Transaction</h1>
-                    <input type="number" name="amount" value="{{ old('amount') }}" id="amount" placeholder="Jumlah Transaksi" class="border-2 w-full pl-1 border-gray-100 bg-slate-50">
-                    <h1 class="font-semibold text-md py-1">Description</h1>
-                    <input type="text" name="description" autocomplete="off" autocapitalize="on" id="description" value="{{ old('description') }}" placeholder="Deskripsi (Opsional)" class="pl-1 border-2 w-full border-gray-100 bg-slate-50">
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white w-full mt-4 p-2 rounded-md hover:cursor-pointer hover:scale-105 transition-transform duration-150 active:scale-90 active:bg-blue-500 ">Tambah Transaksi</button>
-                    @if ($errors->any())
-                    <script>
-                        openModal();
-                    </script>
-                    <p class="text-red-500 text-sm text-center">
+                </div>
+
+                <div>
+                    <label for="amount" class="form-label">Nominal</label>
+                    <input type="number" name="amount" value="{{ old('amount') }}" id="amount" placeholder="Contoh: 50000" class="form-control">
+                </div>
+
+                <div>
+                    <label for="description" class="form-label">Deskripsi</label>
+                    <input type="text" name="description" autocomplete="off" id="description" value="{{ old('description') }}" placeholder="Opsional" class="form-control">
+                </div>
+
+                @if ($errors->any())
+                    <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
                         @foreach ($errors->all() as $error)
-                            {{ $error }}
+                            <p>{{ $error }}</p>
                         @endforeach
-                    </p>
-                    @endif
-                </form>
-            </div>
-        </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mx-auto px-4">
-            <div class="bg-white rounded-2xl border shadow-md border-slate-100 pb-5">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
                     </div>
-                    <p class="text-lg font-semibold italic">Saldo Anda Saat Ini</p>
-                </div>
-                <div class="flex ml-4 text-green-500">
-                    <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($balance, 0, ',', '.') }}</span>
-                </div>
-                <div class="ml-4 pt-2 text-md"></div>
-            </div>
+                @endif
 
-            <div class="bg-white rounded-2xl border border-slate-100 pb-5 shadow-md">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
+                <button type="submit" class="btn-primary w-full">Simpan Transaksi</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        @foreach ($stats as $stat)
+            <article class="stat-card">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-slate-500">{{ $stat['label'] }}</p>
+                        <p class="mt-3 text-2xl font-bold tracking-normal {{ $stat['tone'] }}">Rp {{ number_format($stat['value'], 0, ',', '.') }}</p>
                     </div>
-                    <p class="text-lg font-semibold italic ">Pemasukan Bulan Ini</p>
+                    <div class="stat-icon {{ $stat['iconClass'] }}">{{ $stat['icon'] }}</div>
                 </div>
-                <div class="flex ml-4 text-green-500">
-                    <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyIncome, 0, ',', '.') }}</span>
-                </div>
-                <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
+            </article>
+        @endforeach
+    </div>
+
+    <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
+        <section class="panel p-5">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Arus Kas Bulan Ini</h2>
+                <span class="text-sm font-medium text-slate-500">{{ now()->format('F Y') }}</span>
             </div>
-
-            <div class="bg-white rounded-2xl border border-slate-100 pb-5 shadow-md">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
-                    </div>
-                    <p class="text-lg font-semibold italic">Pengeluaran Bulan Ini</p>
-                </div>
-                <div class="flex ml-4 text-red-500">
-                    <p class="text-2xl font-bold  mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($monthlyExpenses, 0, ',', '.') }}</span>
-                </div>
-                <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
+            <div class="mt-5 h-64 sm:h-80">
+                <canvas id="cashflowChart"></canvas>
             </div>
+        </section>
 
-            <div class="bg-white rounded-2xl border border-slate-100 pb-5 shadow-md">
-                <div class="flex items-center gap-3">
-                    <div class=" w-10 h-10 rounded-full bg-blue-500 m-2 flex items-center justify-center">
-                        <span class="text-blue-600 font-bold text-2xl pb-2">💳</span>
-                    </div>
-                    <p class="text-lg font-semibold italic">Total Uang Yang Anda Pernah Tabung</p>
-                </div>
-                <div class="flex ml-4">
-                    <p class="text-2xl font-bold mr-2">Rp.</p><span class="text-2xl font-bold">{{ number_format($income, 0, ',', '.') }}</span>
-                </div>
-                <div class="ml-4 pt-2 text-md">Lebih dari 10% dibanding bulan lalu</div>
+        <section class="panel p-5">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Kategori Pengeluaran</h2>
+                <span class="text-sm font-medium text-slate-500">{{ now()->format('F Y') }}</span>
             </div>
-        </div>
-        <button id="openBtn" class="hover:scale-110 transform border-white border-2 transition-transform duration-500 absolute right-10 bottom-2  bg-blue-700 w-20 h-20 rounded-full ">
-            <svg class="flex mx-auto justify-center items-center" fill="#ffffff" width="50px" height="64px" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" id="memory-plus-circle"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M21 7V15H20V17H19V18H18V19H17V20H15V21H7V20H5V19H4V18H3V17H2V15H1V7H2V5H3V4H4V3H5V2H7V1H15V2H17V3H18V4H19V5H20V7H21M17 6V5H16V4H14V3H8V4H6V5H5V6H4V8H3V14H4V16H5V17H6V18H8V19H14V18H16V17H17V16H18V14H19V8H18V6H17M10 6H12V10H16V12H12V16H10V12H6V10H10V6Z"></path></g></svg>
-        </button>
-        <div class="flex justify-center mt-10 gap-8">
-            <div class="bg-white w-full max-w-5xl rounded-2xl border border-slate-100 shadow-md p-6">
-                <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold text-slate-800">Arus Kas Bulan Ini</h2>
-                <span class="text-sm text-slate-500">{{ now()->format('F Y') }}</span>
-                </div>
-
-            <div class="mt-5">
-                <canvas id="cashflowChart" height="100"></canvas>
+            <div class="mt-5 h-64 sm:h-80">
+                <canvas id="expenseDonut"></canvas>
             </div>
-        </div>
-        <div class="bg-white w-full max-w-4xl rounded-2xl border border-slate-100 shadow-md p-4">
-            <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-bold text-slate-800">Kategori Pengeluaran (Bulan Ini)</h2>
-            <span class="text-sm text-slate-500">{{ now()->format('F Y') }}</span>
-            </div>
+        </section>
+    </div>
+</main>
 
-            <div class="h-64 flex items-center justify-center">
-            <canvas id="expenseDonut"></canvas>
-            </div>
-        </div>
-        </div>
-    </main>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-    const modal = document.getElementById('modal');
-    const overlay = document.getElementById('overlay');
-    const modalBox = document.getElementById('modalBox');
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const modal = document.getElementById('modal');
+const overlay = document.getElementById('overlay');
+const modalBox = document.getElementById('modalBox');
+const openBtn = document.getElementById('openBtn');
+const closeBtn = document.getElementById('closeBtn');
 
-    const openBtn = document.getElementById('openBtn');
-    const closeBtn = document.getElementById('closeBtn');
+function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
 
-    function openModal() {
-        modal.classList.remove('hidden');
-
-        requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
         overlay.classList.remove('opacity-0');
         overlay.classList.add('opacity-100');
-
         modalBox.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
         modalBox.classList.add('opacity-100', 'translate-y-0', 'scale-100');
-        });
-    }
-
-    function closeModal() {
-
-        overlay.classList.remove('opacity-100');
-        overlay.classList.add('opacity-0');
-
-        modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
-        modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
-
-        setTimeout(() => {
-        modal.classList.add('hidden');
-        }, 300);
-    }
-
-    openBtn.addEventListener('click', openModal);
-    closeBtn.addEventListener('click', closeModal);
-
-    overlay.addEventListener('click', closeModal);
-
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-        closeModal();
-        }
     });
-    </script>
-    <script>
-        const donutLabels = @json($donutLabels);
-        const donutValues = @json($donutValues);
-        const donutCtx = document.getElementById('expenseDonut');
+}
 
-        new Chart(donutCtx, {
-            type: 'doughnut',
-            data: {
-            labels: donutLabels,
-            datasets: [{
-                data: donutValues,
-                borderWidth: 2,
-            }]
-            },
-            options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'bottom' },
-                tooltip: {
+function closeModal() {
+    overlay.classList.remove('opacity-100');
+    overlay.classList.add('opacity-0');
+    modalBox.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+    modalBox.classList.add('opacity-0', 'translate-y-6', 'scale-95');
+
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }, 300);
+}
+
+openBtn.addEventListener('click', openModal);
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', closeModal);
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+    }
+});
+
+@if ($errors->any())
+    openModal();
+@endif
+</script>
+<script>
+const chartColors = {
+    blue: '#2563eb',
+    green: '#059669',
+    red: '#e11d48',
+    amber: '#d97706',
+    violet: '#7c3aed',
+    slate: '#475569'
+};
+
+const donutLabels = @json($donutLabels);
+const donutValues = @json($donutValues);
+const donutCtx = document.getElementById('expenseDonut');
+
+new Chart(donutCtx, {
+    type: 'doughnut',
+    data: {
+        labels: donutLabels,
+        datasets: [{
+            data: donutValues,
+            backgroundColor: [chartColors.red, chartColors.amber, chartColors.blue, chartColors.violet, chartColors.slate],
+            borderColor: '#ffffff',
+            borderWidth: 4,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
                 callbacks: {
                     label: function(ctx) {
-                    const v = ctx.raw ?? 0;
-                    return `${ctx.label}: Rp ${Number(v).toLocaleString('id-ID')}`;
+                        const value = ctx.raw ?? 0;
+                        return `${ctx.label}: Rp ${Number(value).toLocaleString('id-ID')}`;
                     }
                 }
-                }
-            },
-            cutout: '60%',
             }
-        });
-        </script>
+        },
+        cutout: '64%',
+    }
+});
 
-    <script>
-    const incomeData = @json($incomeWeeks);
-    const expenseData = @json($expenseWeeks);
-    const ctx = document.getElementById('cashflowChart');
+const incomeData = @json($incomeWeeks);
+const expenseData = @json($expenseWeeks);
+const ctx = document.getElementById('cashflowChart');
 
-    new Chart(ctx, {
-        type: 'line',
-        data: {
+new Chart(ctx, {
+    type: 'line',
+    data: {
         labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
         datasets: [
             {
-            label: 'Pemasukan',
-            data: incomeData,
-            tension: 0.4,
-            borderWidth: 3
+                label: 'Pemasukan',
+                data: incomeData,
+                tension: 0.35,
+                borderColor: chartColors.green,
+                backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                borderWidth: 3,
+                pointRadius: 4
             },
             {
-            label: 'Pengeluaran',
-            data: expenseData,
-            tension: 0.4,
-            borderWidth: 3
+                label: 'Pengeluaran',
+                data: expenseData,
+                tension: 0.35,
+                borderColor: chartColors.red,
+                backgroundColor: 'rgba(225, 29, 72, 0.1)',
+                borderWidth: 3,
+                pointRadius: 4
             }
         ]
-        },
-        options: {
+    },
+    options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-            legend: { position: 'top' }
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } }
         },
         scales: {
-            y: { beginAtZero: true }
-            }
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { callback: value => `Rp ${Number(value).toLocaleString('id-ID')}` } }
         }
-    });
+    }
+});
 </script>
 @endsection
